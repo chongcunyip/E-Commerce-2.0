@@ -1,0 +1,37 @@
+﻿@{
+    ViewData["Title"] = "OTP";
+    Layout = "_ShopLayout";
+}
+
+<section class="login footer-padding">
+    <div class="container">
+        <div class="login-section">
+            <form id="otpRegisterForm" class="review-form">
+
+                <h5 class="comment-title">Verify Registration</h5>
+                <p class="text-muted mb-4">Please enter the 6-digit verification code sent to your email.</p>
+
+                <div class="review-inner-form">
+                    <div class="review-form-name">
+                        <label for="otp" class="form-label">OTP Code</label>
+
+                        <input type="text" id="otp" name="otp" class="form-control text-center fs-4" placeholder=000000 required maxlength="6" pattern="\d{6}" autocomplete="off" style="letter-spacing: 8px; font:bold;" />
+
+                        <div class="login-btn text-center mt-4">
+                            <button type="submit" class="shop-btn">Confirm Registration</button>
+                        </div>
+
+                        <div class="shop-account text-center mt-3">
+                            <span class="text-muted">Didn ' t receive code?'</span>
+                            <a href="/User/Register" class="text-decoration-none">Register Again</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/js/UserJS/OTP.js" asp-append-version="true"></script>

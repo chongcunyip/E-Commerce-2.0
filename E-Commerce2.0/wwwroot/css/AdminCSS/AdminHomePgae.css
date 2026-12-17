@@ -1,0 +1,25 @@
+﻿@keyframes slideInFormTop{
+    0%{
+        opacity:0; /*开始完全透明*/
+        transform:translateY(-50px); /*开始位置在上方50px处*/
+    }
+    100%{
+        opacity:1; /*结束时完全显示*/
+        transform:translateY(0); /*结束时回到原位*/
+    }
+}
+
+/*基础动画*/
+.animate-card{
+    opacity:0; /*默认异隐藏。防止动画开始前闪一下*/
+
+    /*1s = 动画持续1秒 (慢悠悠) */
+    /*ease-out = 结束时减速 (更自然)*/
+    /*forwards = 动画结束后保持最终状态 (不会透明)*/
+    animation:slideInFormTop 1s ease-out forwards;
+}
+
+.delay-1 { animation-delay:0.3s;}/*第1张*/
+.delay-2 { animation-delay:0.5s;}/*第2张*/
+.delay-3 { animation-delay:0.7s;}/*第3张*/
+.delay-4 { animation-delay:0.9s;}/*第4张*/

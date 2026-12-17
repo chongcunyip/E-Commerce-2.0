@@ -1,0 +1,174 @@
+﻿@model E_Commerce2._0.Models.Product
+@using E_Commerce2._0.Common.Common.Enum
+
+@{
+    ViewData["Title"] = "Product Details";
+    Layout = "_AdminLayout"; // 🟢 确保使用 Admin 布局
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="m-0">Product Details</h3>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mt-2">
+                    <li class="breadcrumb-item"><a href="/Admin/ProductList" class="text-decoration-none">Product List</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.ProductName</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a asp-action="ProductList" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    @if (Model.Images != null && Model.Images.Any())
+                    {
+                        <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
+                            <div class="carousel-inner rounded">
+                                @for (int i = 0; i < Model.Images.Count; i++)
+                                {
+                                    var img = Model.Images[i];
+                                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                                        <img src="/lib/AdminLTE/assets/Product/@img.ImageName" class="d-block w-100" style="height: 400px; object-fit: cover;" alt="Product Image">
+                                    </div>
+                                }
+                            </div>
+                            @if (Model.Images.Count > 1)
+                            {
+                                <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.3); border-radius: 50%;"></span>
+                                    <span class="visually-hidden">Previous</span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.3); border-radius: 50%;"></span>
+                                    <span class="visually-hidden">Next</span>
+                                </button>
+                            }
+                        </div>
+
+                        <div class="d-flex gap-2 mt-3 px-3 pb-3 overflow-auto">
+                            @for (int i = 0; i < Model.Images.Count; i++)
+                            {
+                                <img src="/lib/AdminLTE/assets/Product/@Model.Images[i].ImageName"
+                                     class="border rounded cursor-pointer"
+                                     style="width: 60px; height: 60px; object-fit: cover; cursor: pointer;"
+                                     onclick="$('#productCarousel').carousel(@i)" />
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center justify-content-center bg-light rounded" style="height: 400px;">
+                            <div class="text-center text-muted">
+                                <i class="bi bi-image display-1"></i>
+                                <p>No Images Available</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+
+                    <div class="mb-3">
+                        @switch ((ProductStatus)Model.ProductStatus)
+                        {
+                            case ProductStatus.Active:
+                                <span class="badge bg-success">Active</span>
+                                break;
+                            case ProductStatus.Pending:
+                                <span class="badge bg-warning text-dark">Pending Review</span>
+                                break;
+                            case ProductStatus.Deleted:
+                                <span class="badge bg-danger">Deleted (Trash)</span>
+                                break;
+                            case ProductStatus.OutOfStock:
+                                <span class="badge bg-dark">Out Of Stock</span>
+                                break;
+                            default:
+                                <span class="badge bg-secondary">@Model.ProductStatus</span>
+                                break;
+                        }
+                        <span class="text-muted ms-2 small">ID: #@Model.ProductId</span>
+                    </div>
+
+                    <h2 class="fw-bold mb-2">@Model.ProductName</h2>
+                    <h3 class="text-primary fw-bold mb-4">RM @Model.Price.ToString("N2")</h3>
+
+                    <div class="row mb-4">
+                        <div class="col-6 mb-3">
+                            <label class="text-muted small text-uppercase fw-bold">Stock Quantity</label>
+                            <p class="fs-5 fw-semibold">
+                                @if (Model.StockQuantity > 0)
+                                {
+                                    <span>@Model.StockQuantity units</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">Out of Stock</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="text-muted small text-uppercase fw-bold">Created Date</label>
+                            <p class="fs-5">@Model.CreateProduct.ToString("yyyy-MM-dd")</p>
+                        </div>
+                    </div>
+
+                    <hr class="text-muted" />
+
+                    <div class="bg-light p-3 rounded mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; font-size: 20px;">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Seller Information</h6>
+                                <p class="mb-0 text-muted">@Model.Seller?.SellerName (@Model.Seller?.ShopName)</p>
+                                <small class="text-muted">Email: @Model.Seller?.Email</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold">Description</h5>
+                        <p class="text-secondary" style="line-height: 1.6;">
+                            @(Model.Description ?? "No description provided.")
+                        </p>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        @if ((ProductStatus)Model.ProductStatus != ProductStatus.Deleted)
+                        {
+                            <button class="btn btn-danger" onclick="confirmDelete(@Model.ProductId, false)">
+                                <i class="bi bi-trash"></i> Move to Trash
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-danger" onclick="confirmDelete(@Model.ProductId, true)">
+                                <i class="bi bi-exclamation-triangle"></i> Delete Permanently
+                            </button>
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/js/AdminJS/ProductDetails.js"></script>

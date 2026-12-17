@@ -1,0 +1,5 @@
+﻿.quantity .minus,
+.quantity .plus {
+    cursor: pointer; /* 鼠标放上去变小手 */
+    user-select: none; /* 防止快速点击时选中文本 */
+}

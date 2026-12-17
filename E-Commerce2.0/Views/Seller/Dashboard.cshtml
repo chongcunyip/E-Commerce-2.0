@@ -1,0 +1,206 @@
+﻿@using E_Commerce2._0.Common.Common.Enum
+@model E_Commerce2._0.Models.Seller
+
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_SellerLayout";
+}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<link rel="stylesheet" href="~/css/SellerCSS/SellerLoader.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/SellerCSS/Dashboard.css" asp-append-version="true" />
+
+<div id="startup-loader" class="white-board">
+    <div class="loader-content text-center">
+        <img src="~/lib/AdminLTE/assets/img/istockphoto-1130930320-170667a.jpg" alt="Shop Logo" class="seller-logo-img" />
+        <p>Loading...</p>
+    </div>
+</div>
+
+<div class="app-content">
+    <div class="container-fluid">
+
+        <div class="alert alert-light border shadow-sm mb-4">
+            <h4><i class="bi bi-person-check-fill text-success"></i> Welcome back, @Model.SellerName!</h4>
+            <p class="mb-0">
+                Current Shop Status:
+                <span class="badge @(Model.SellerStatus == Status.Active ? "text-bg-success" : "text-bg-warning")">
+                    @Model.SellerStatus
+                </span>
+            </p>
+        </div>
+
+        @if (string.IsNullOrEmpty(Model.ShopName) || string.IsNullOrEmpty(Model.PhoneNumber))
+        {
+            <div class="callout callout-warning mb-4">
+                <h5><i class="bi bi-exclamation-triangle-fill"></i> Incomplete Profile</h5>
+                <p> You haven't set up your Shop Name or Phone Number yet.</p>
+                <a href="/Seller/Profile" class="btn btn-warning text-decoration-none">Go Settings</a>
+            </div>
+        }
+
+        <div class="row mb-4">
+            <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-primary animate-card delay-1">
+                    <div class="inner">
+                        <h3>RM <span class="counter" data-target="@ViewBag.TotalRevenue">0</span></h3>
+                        <p>Total Revenue</p>
+                    </div>
+                    <div class="icon"><i class="bi bi-currency-dollar"></i></div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-success animate-card delay-2">
+                    <div class="inner">
+                        <h3><span class="counter" data-target="@ViewBag.NewOrders">0</span></h3>
+                        <p>New Orders</p>
+                    </div>
+                    <div class="icon"><i class="bi bi-cart-check"></i></div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-warning animate-card delay-3">
+                    <div class="inner">
+                        <h3><span class="counter" data-target="@ViewBag.TotalProducts">0</span></h3>
+                        <p>Total Products</p>
+                    </div>
+                    <div class="icon"><i class="bi bi-box-seam"></i></div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-danger animate-card delay-4">
+                    <div class="inner">
+                        <h3><span class="counter" data-target="@ViewBag.UniqueVisitors">0</span></h3>
+                        <p>Unique Customers</p>
+                    </div>
+                    <div class="icon"><i class="bi bi-people"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3 border-bottom-0">
+                        <h5 class="mb-0 fw-bold text-dark">
+                            <i class="bi bi-graph-up-arrow me-2 text-primary"></i>
+                            Monthly Revenue Overview (Last 6 Months)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div style="height: 350px;">
+                            <canvas id="sellerRevenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<input type="hidden" id="profile-incomplete-flag" value="@((string.IsNullOrEmpty(Model.ShopName) || string.IsNullOrEmpty(Model.PhoneNumber)).ToString().ToLower())" />
+<input type="hidden" id="profile-update-success" value="@TempData["ProfileComplete"]" />
+
+<script src="/js/SellerJS/Dashboard.js" asp-append-version="true"></script>
+<script src="/js/SellerJS/SellerProfile.js" asp-append-version="true"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // 关闭 Loading
+        setTimeout(() => {
+            const loader = document.getElementById('startup-loader');
+            if(loader) loader.style.display = 'none';
+        }, 800);
+
+        // 1. 数字滚动动画
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            counter.innerText = '0';
+            const updateCounter = () => {
+                const target = +counter.getAttribute('data-target');
+                const c = +counter.innerText;
+                const increment = Math.max(1, Math.ceil(target / 40));
+                if (c < target) {
+                    const next = c + increment;
+                    counter.innerText = next > target ? target : next;
+                    setTimeout(updateCounter, 25);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+            updateCounter();
+        });
+
+        // 2. 绘制销售图表
+        
+        const labels = @Html.Raw(ViewBag.ChartLabels);
+        const dataPoints = @Html.Raw(ViewBag.ChartData);
+
+        const ctx = document.getElementById('sellerRevenueChart').getContext('2d');
+
+        // 创建渐变色 (让图表更漂亮)
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(13, 110, 253, 0.5)'); // 上面深蓝
+        gradient.addColorStop(1, 'rgba(13, 110, 253, 0.0)'); // 下面透明
+
+        new Chart(ctx, {
+            type: 'line', // 线形图 (适合看趋势)
+            data: {
+                labels: labels, // 月份
+                datasets: [{
+                    label: 'Revenue (RM)',
+                    data: dataPoints, // 销售额
+                    borderColor: '#0d6efd', // 线条颜色 (Bootstrap Primary)
+                    backgroundColor: gradient, // 填充渐变色
+                    borderWidth: 2,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#0d6efd',
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true, // 开启填充
+                    tension: 0.4 // 曲线平滑度 (0 是直线，0.4 是曲线)
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false, // 允许填满父容器高度
+                plugins: {
+                    legend: {
+                        display: false // 只有一个数据，不需要图例
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                return 'Revenue: RM ' + context.parsed.y.toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            borderDash: [5, 5], // 虚线网格
+                            color: '#e9ecef'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return 'RM ' + value; // Y轴加上 RM
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false // 隐藏 X 轴网格，更简洁
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>

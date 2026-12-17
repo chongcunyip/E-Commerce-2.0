@@ -1,0 +1,105 @@
+﻿@model IEnumerable<E_Commerce2._0.Models.WishList>
+@using E_Commerce2._0.Common.Common.Enum
+
+
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "My WishList";
+}
+
+<section class="cart-section footer-padding">
+    <div class="container">
+        <div class="cart-section-wrapper">
+            <h3 class="wrapper-heading">My WishList</h3>
+
+            @if(TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+            @if(TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    Your wishlist is empty.
+                </div>
+            }
+            else
+            {
+                <table class="table table-borderless text-center align-middle">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>Price</th>
+                            <th>Stock Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var item in Model)
+                        {
+                            var firstImg = item.Product.Images?.FirstOrDefault();
+                            var imgUrl = (firstImg != null)
+                            ? $"/lib/AdminLTE/assets/Product/{firstImg.ImageName}" // 确保这个路径和你项目里的一致
+                            : "https://placehold.co/100?text=No+Img";
+
+                            <tr>
+                                <td style="width:100px">
+                                    <a href="~/Shop/Details/@item.ProductId">
+                                        <img src="@imgUrl" style="width:80px; height: 80px; object-fit:cover;">
+                                    </a>
+                                </td>
+
+                                <td style="width:100px">
+                                    <a href="~/Shop/Details/@item.ProductId">
+                                        @item.Product.ProductName
+                                    </a>
+                                </td>
+                                <td style="color:#d11e33; font-weight:bold;">
+                                    @item.Product.Price.ToString("N2")
+                                </td>
+                                <td>
+                                    @if(item.Product.StockQuantity > 0)
+                                    {
+                                        <span class="badge bg-success">In Stock</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Our of Stock</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-center align-items-md-center gap-2">
+                                        @if(item.Product.StockQuantity > 0)
+                                        {
+                                            <button type="button" class="shop-btn" onclick="addToCart(@item.ProductId)" style="padding: 5px 15px; font-size:14px;border:none;">
+                                                Add To Cart
+                                            </button>
+                                        }
+
+                                        <form asp-action="RemoveWishList" asp-controller="Shop" method="post" onsubmit="return confirm('Are you sure you want to remove this item?');">
+                                            <input type="hidden" name="id" value="@item.WishId" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        }
+                    </tbody>
+                </table>
+            }
+
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> 
+<script src="~/js/ShopJS/WishList.js" asp-append-version="true"></script>
+

@@ -1,0 +1,110 @@
+﻿@model E_Commerce2._0.Models.ViewModels.CheckoutViewModel
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "CheckOut";
+}
+
+<section class="checkout footer-padding" style="padding-top: 50px; padding-bottom: 50px;">
+    <div class="container">
+        <form asp-action="PlaceOrder" asp-controller="Shop" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="checkout-wrapper">
+                <div class="row g-5">
+                    <div class="col-lg-7">
+                        <div class="billing-section p-4 border rounded bg-white shadow-sm">
+                            <h4 class="wrapper-heading mb-4 border-bottom pb-2">Billing Details</h4>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="ReceiverName" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                    <input asp-for="ReceiverName" class="form-control" placeholder="Enter your name" />
+                                    <span asp-validation-for="ReceiverName" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Email" class="form-label">Email <span class="text-danger">*</span></label>
+                                    <input asp-for="Email" class="form-control" placeholder="Enter your email" />
+                                    <span asp-validation-for="Email" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label asp-for="PhoneNumber" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                                    <input asp-for="PhoneNumber" class="form-control" placeholder="Enter your phone" />
+                                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label asp-for="ShippingAddress" class="form-label">Shipping Address <span class="text-danger">*</span></label>
+                                    <textarea asp-for="ShippingAddress" class="form-control" rows="3" placeholder="Enter full address"></textarea>
+                                    <span asp-validation-for="ShippingAddress" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label asp-for="OrderNotes" class="form-label">Order Notes (Optional)</label>
+                                    <textarea asp-for="OrderNotes" class="form-control" rows="2" placeholder="Special notes for delivery..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="order-summary p-4 border rounded bg-light shadow-sm">
+                            <h3 class="wrapper-heading mb-4 border-bottom pb-2">Order Summary</h3>
+
+                            <ul class="list-group list-group-flush mb-3">
+                                @foreach (var item in Model.CartItems)
+                                {
+                                    <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-bold">@item.Product.ProductName</span>
+                                            <span class="text-muted small">Qty: @item.Quantity</span>
+                                        </div>
+                                        <span class="text-primary fw-semibold">RM @((item.Product.Price * item.Quantity).ToString("N2"))</span>
+                                    </li>
+                                }
+                            </ul>
+
+                            <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-4">
+                                <h4 class="h5 mb-0">Grand Total</h4>
+                                <h4 class="h4 text-danger fw-bold mb-0">RM @Model.GrandTotal.ToString("N2")</h4>
+                            </div>
+
+                            <h5 class="wrapper-heading mb-3">Payment Method</h5>
+
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" id="bank" asp-for="PaymentMethod" value="Direct Bank Transfer" checked>
+                                <label class="form-check-label fw-bold" for="bank">
+                                    Direct Bank Transfer
+                                </label>
+                                <div class="text-muted small mt-1 ms-1">
+                                    Make your payment directly into our bank account. Order won't ship until funds cleared.
+                                </div>
+                            </div>
+
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" id="cod" asp-for="PaymentMethod" value="Cash on Delivery">
+                                <label class="form-check-label fw-bold" for="cod">
+                                    Cash on Delivery
+                                </label>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" id="card" asp-for="PaymentMethod" value="Credit Card">
+                                <label class="form-check-label fw-bold" for="card">
+                                    Credit Card / Debit Card
+                                </label>
+                            </div>
+                            <span asp-validation-for="PaymentMethod" class="text-danger d-block mb-3"></span>
+
+                            <button type="submit" class="btn btn-success w-100 py-2 fs-5 fw-bold" style="border-radius: 5px;">
+                                Place Order Now
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+    </div>
+</section>

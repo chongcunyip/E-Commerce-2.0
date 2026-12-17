@@ -1,0 +1,58 @@
+﻿/*初始状态，全屏白板 */
+#startup-loader.white-board {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh; 
+    background-color: #ffffff;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column; /* 让图片和文字垂直排列 */
+    /* 动画过渡设定 */
+    transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+    /*上拉之后的最终状态*/
+    #startup-loader.white-board.slide-up {
+        transform: translateY(-100%);
+    }
+
+/*Logo 图片样式 */
+.seller-logo-img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 5px solid #6e6e6e;
+    object-fit: cover;
+    padding: 3px;
+    background-color: #fff;
+    margin-bottom: 15px;
+   
+    animation: breath 2s infinite ease-in-out;
+    box-shadow: 0 0 15px rgba(0, 123, 255, 0.3);
+}
+
+/* 文字样式 */
+.loader-content p {
+    color: #6c757d;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    animation: breath 2s infinite ease-in-out;
+}
+
+/* 呼吸动画 */
+@keyframes breath {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: scale(1.05);
+        opacity: 1;
+    }
+}

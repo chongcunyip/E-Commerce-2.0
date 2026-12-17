@@ -1,0 +1,101 @@
+﻿@model E_Commerce2._0.Models.Seller
+@{
+    ViewData["Title"] = "Profile";
+    Layout = "_SellerLayout";
+    var avatarUrl = string.IsNullOrEmpty(Model.ProfilePath)
+        ? $"https://ui-avatars.com/api/?name={Model.SellerName}&size=200&background=random&color=fff"
+        : $"/images/sellers/{Model.ProfilePath}";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1>Seller Profile</h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card card-primary card-outline">
+                    <div class="card-body box-profile text-center">
+                        <div class="position-relative d-inline-block">
+                            <img class="profile-user-img img-fluid img-circle"
+                                 src="@avatarUrl"
+                                 alt="User profile picture"
+                                 id="profilePreview"
+                                 style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #adb5bd;">
+
+                            <label for="imageUpload" class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2" style="cursor: pointer; transform: translate(10%, 10%);">
+                                <i class="bi bi-camera-fill"></i>
+                            </label>
+                        </div>
+
+                        <h3 class="profile-username text-center mt-3">@Model.SellerName</h3>
+                        <p class="text-muted text-center">@Model.ShopName</p>
+
+                        <input type="file" id="imageUpload" name="profilePicture" accept="image/*" style="display: none;" form="ProfileForm">
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">Edit Profile</h3>
+                    </div>
+
+                    <form id="ProfileForm" enctype="multipart/form-data">
+                        <div class="card-body">
+
+                            <div class="form-group mb-3">
+                                <label>Email </label>
+                                <input type="text" class="form-control" value="@Model.Email" readonly disabled style="background-color: #e9ecef;">
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label>Password</label>
+                                <input type="password" class="form-control" value="@Model.Password" readonly disabled style="background-color: #e9ecef;">
+                                <small class="text-muted">Password cannot be changed here.</small>
+                            </div>
+
+                            <hr />
+
+                            <div class="form-group mb-3">
+                                <label>Seller Name</label>
+                                <input type="text" name="sellerName" class="form-control" value="@Model.SellerName" required>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label>Shop Name</label>
+                                <input type="text" name="shopName" class="form-control" value="@Model.ShopName" required>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label>Phone Number</label>
+                                <input type="text" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" required>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label>Address</label>
+                                <textarea name="address" class="form-control" rows="3">@Model.Address</textarea>
+                            </div>
+                        </div>
+
+                        <div class="card-footer text-end">
+                            <button type="submit" id="btnSave" class="btn btn-primary px-4">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="~/js//SellerJS/Profile.js" asp-append-version="true"></script>
+
+

@@ -1,0 +1,201 @@
+﻿@model E_Commerce2._0.Models.Product
+
+@{
+    ViewData["Title"] = "Details";
+    Layout = "_ShopLayout"; 
+    var images = Model.Images != null && Model.Images.Any()
+            ? Model.Images.Select(i => $"/lib/AdminLTE/assets/Product/{i.ImageName}").ToList()
+            : new List<string> { "https://placehold.co/600x600?text=No+Image" };
+}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="~/css/UserCSS/Details.css" asp-append-version="true" />
+<section class="product product-info">
+    <div class="container">
+        <div class="blog-bradcrum">
+            <span><a href="/Home/Index">Home</a></span>
+            <span class="devider">/</span>
+            <span><a href="/Shop/Index">Shop</a></span>
+            <span class="devider">/</span>
+            <span><a href="#">@Model.ProductName</a></span>
+        </div>
+
+        <div class="product-info-section">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="product-info-img" data-aos="fade-right">
+                        <div class="swiper product-top">
+                            <div class="swiper-wrapper">
+                            @foreach (var imgPath in images)
+                            {
+                                <div class="swiper-slide slider-top-img">
+                                    <img src="@imgPath" alt="@Model.ProductName" style="width:100%; height:500px; object-fit:cover;" />
+                                </div>
+                            }
+                        </div>
+                        </div>
+                        <div class="swiper product-bottom">
+                            <div class="swiper-wrapper">
+                            @foreach(var imgPath in images)
+                            {
+                                <div class="swiper-slide slider-bottom-img">
+                                    <img src="@imgPath" alt="Thumbnail" style="width:100%; height:500px; object-fit:cover; border:1px solid #ddd;" />
+                                </div>
+                            }
+                        </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="product-info-content" data-aos="fade-left">
+                        <span class="wrapper-subtitle">Sold By: @(Model.Seller != null ? Model.Seller.SellerName : "Official Shop")</span>
+
+                        <h5>@Model.ProductName</h5>
+
+                        <div class="ratings">
+                                <span class="text-warning">
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-half"></i>
+                                </span>
+                            <span class="text ms-2">5 Reviews</span>
+                        </div>
+
+                        <div class="price">
+                            <span class="new-price">$@Model.Price.ToString("N2")</span>
+                        </div>
+
+                        <p class="content-paragraph">
+                            @Model.Description
+                        </p>
+                        <hr>
+
+                        <div class="product-availability">
+                            <span>Availability : </span>
+                            @if (Model.StockQuantity > 0)
+                            {
+                                <span class="inner-text" style="color:green; font-weight:bold;">In Stock (@Model.StockQuantity Available)</span>
+                            }
+                            else
+                            {
+                                <span class="inner-text" style="color:red; font-weight:bold;">Out of Stock</span>
+                            }
+                        </div>
+
+                        <div class="product-quantity mt-4">
+                            <div class="quantity-wrapper">
+                                <div class="quantity">
+                                    <span class="minus">-</span>
+                                    <span class="number">1</span>
+                                    <span class="plus">+</span>
+                                </div>
+
+                                <div class="wishlist">
+                                    <a href="javascript:void(0);" onclick="addToWishlist(@Model.ProductId)" title="Add to Wishlist">
+                                        <span>
+                                            @if (ViewBag.IsWishlisted == true)
+                                            {
+                                                <i class="bi bi-heart-fill text-danger" id="wishlist-icon-@Model.ProductId" style="font-size: 24px;"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-heart" id="wishlist-icon-@Model.ProductId" style="font-size: 24px; color: #797979;"></i>
+                                            }
+                                        </span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            @if (Model.StockQuantity > 0)
+                            {
+                                <a href="javascript:void(0);" onclick="addToCart(@Model.ProductId)" class="shop-btn">
+                                <span>Add to Cart</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <button class="shop-btn" style="background-color:gray; cursor:not-allowed;" disabled>Out of Stock</button>
+                            }
+                        </div>
+
+                        <hr>
+                        <div class="product-details">
+                            <p class="sku">Product ID : <span class="inner-text">#@Model.ProductId</span></p>
+                            <p class="category">Seller : <span class="inner-text">@(Model.Seller?.SellerName)</span></p>
+                        </div>
+                        <hr>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="product product-description">
+    <div class="container">
+        <div class="product-detail-section">
+            <nav>
+                <div class="nav nav-tabs nav-item" id="nav-tab" role="tablist">
+                    <button class="nav-link active" id="nav-home-tab" data-bs-toggle="tab"
+                            data-bs-target="#nav-home" type="button" role="tab" aria-controls="nav-home"
+                            aria-selected="true">
+                        Description
+                    </button>
+                    <button class="nav-link" id="nav-seller-tab" data-bs-toggle="tab" data-bs-target="#nav-seller"
+                            type="button" role="tab" aria-controls="nav-seller" aria-selected="false">
+                        Seller Info
+                    </button>
+                    <button class="nav-link" id="nav-review-tab" data-bs-toggle="tab" data-bs-target="#nav-review"
+                            type="button" role="tab" aria-controls="nav-review" aria-selected="false">
+                        Reviews
+                    </button>
+                </div>
+            </nav>
+            <div class="tab-content tab-item" id="nav-tabContent">
+
+                <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab"
+                        tabindex="0" data-aos="fade-up">
+                    <div class="product-intro-section">
+                        <h5 class="intro-heading">Product Details</h5>
+                        <p class="product-details">
+                            @Model.Description
+                        </p>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="nav-seller" role="tabpanel" aria-labelledby="nav-seller-tab"
+                        tabindex="0">
+                    <div class="product-feature" data-aos="fade-up">
+                        <h5 class="intro-heading">About the Seller</h5>
+                        @if (Model.Seller != null)
+                        {
+                            <ul style="list-style: none; padding: 0;">
+                                <li><strong>Name:</strong> @Model.Seller.SellerName</li>
+                                <li><strong>Email:</strong> @Model.Seller.Email</li>
+                                <li><strong>Phone:</strong> @Model.Seller.PhoneNumber</li>
+                                <li><strong>Address:</strong> @Model.Seller.Address</li>
+                            </ul>
+                        }
+                        else
+                        {
+                            <p>Seller information not available.</p>
+                        }
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="nav-review" role="tabpanel" aria-labelledby="nav-review-tab" tabindex="0">
+                    <div class="product-review-section" data-aos="fade-up">
+                        <h5 class="intro-heading">Reviews</h5>
+                        <div class="review-wrapper">
+                            <p>No reviews yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="/js/ShopJS/Details.js" asp-append-version="true"></script>

@@ -1,0 +1,123 @@
+﻿@model E_Commerce2._0.Models.Order
+
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "Order Success";
+}
+
+<section class="order-success footer-padding" style="padding: 60px 0; background-color: #f9f9f9;">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <div style="margin-bottom: 20px;">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+            <h2 style="color: #28a745; margin-bottom: 10px;">Order Placed Successfully!</h2>
+            <p style="font-size: 16px; color: #555;">Thank you for your purchase. A confirmation email has been sent.</p>
+        </div>
+
+        <div class="card shadow-sm border-0" style="max-width: 900px; margin: 0 auto; border-radius: 10px;">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <h5 class="mb-0 text-primary fw-bold">Order Invoice</h5>
+                    <span class="badge bg-success" style="font-size: 14px;">#@Model.OrderId</span>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3">
+                        <h6 class="text-uppercase text-muted small fw-bold">Billed To</h6>
+                        <p class="mb-1 fw-bold">@Model.ReceiverName</p>
+                        <p class="mb-1 text-muted small">@Model.PhoneNumber</p>
+                        <p class="mb-1 text-muted small">@Model.ShippingAddress</p>
+                    </div>
+                    <div class="col-md-6 mb-3 text-md-end">
+                        <h6 class="text-uppercase text-muted small fw-bold">Order Info</h6>
+                        <p class="mb-1"><span class="text-muted">Date:</span> @Model.OrderDate.ToString("yyyy-MM-dd HH:mm")</p>
+                        <p class="mb-1"><span class="text-muted">Payment:</span> @Model.PaymentMethod</p>
+                        <p class="mb-1"><span class="text-muted">Status:</span> <span class="badge bg-warning text-dark">@Model.OrderStatus</span></p>
+                    </div>
+                </div>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-borderless align-middle">
+                        <thead style="background-color: #f8f9fa;">
+                            <tr>
+                                <th scope="col" style="width: 50%">Product</th>
+                                <th scope="col" class="text-center">Price</th>
+                                <th scope="col" class="text-center">Qty</th>
+                                <th scope="col" class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                // 处理图片路径，防止 null
+                                var imgPath = string.IsNullOrEmpty(item.ProductImage)
+                                ? "https://placehold.co/50?text=No+Img"
+                                : $"/lib/AdminLTE/assets/Product/{item.ProductImage}";
+
+                                <tr class="border-bottom">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="@imgPath" alt="@item.ProductName" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; margin-right: 15px;">
+                                            <div>
+                                                <h6 class="mb-0" style="font-size: 14px;">@item.ProductName</h6>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">RM @item.UnitPrice.ToString("N2")</td>
+                                    <td class="text-center">x @item.Quantity</td>
+                                    <td class="text-end fw-bold">RM @((item.UnitPrice * item.Quantity).ToString("N2"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        @if (!string.IsNullOrEmpty(Model.OrderNotes))
+                        {
+                            <div class="alert alert-light border">
+                                <small class="fw-bold">Note:</small>
+                                <p class="mb-0 small text-muted">@Model.OrderNotes</p>
+                            </div>
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        <div class="border-top pt-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Subtotal</span>
+                                <span>RM @Model.TotalAmount.ToString("N2")</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Shipping Fee</span>
+                                <span>Free</span>
+                            </div>
+                            <div class="d-flex justify-content-between mt-3">
+                                <h5 class="fw-bold">Grand Total</h5>
+                                <h4 class="fw-bold text-success">RM @Model.TotalAmount.ToString("N2")</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="~/Shop/Products" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-arrow-left"></i> Continue Shopping
+                    </a>
+                    <a href="~/User/Profile" class="btn btn-primary btn-sm">
+                        View My Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

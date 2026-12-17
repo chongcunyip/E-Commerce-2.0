@@ -1,0 +1,144 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width = device-width , initial-scale=1.0" />
+        <title>@ViewData["Title"] = Seller Panel</title>
+
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@fontsource/source-sans-3@5.0.12/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0-beta2/dist/css/adminlte.min.css" crossorigin="anonymous">
+
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    </head>
+
+    <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+        <div class="app-wrapper">
+            <nav class="app-header navbar navbar-expand bg-body">
+                <ul class="navbar-nav ms-auto">
+                <li class="nav-item dropdown user-menu">
+                    @{
+                      
+                        var sellerName = Context.Session.GetString("SellerName") ?? "Seller";
+                        var sellerStatus = Context.Session.GetString("SellerStatus") ?? "Active"; 
+                        var profileImg = Context.Session.GetString("SellerProfileImg");
+
+                        var finalAvatarUrl = !string.IsNullOrEmpty(profileImg)
+                        ? $"/images/sellers/{profileImg}"
+                        : $"https://ui-avatars.com/api/?name={sellerName}&size=150&background=random&color=fff";
+                    }
+
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                        <img src="@finalAvatarUrl"
+                             class="user-image rounded-circle shadow"
+                             alt="User Image"
+                             style="object-fit: cover;">
+                        <span class="d-none d-md-inline">
+                            @sellerName
+                        </span>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                        <li class="user-header text-bg-primary">
+
+                            <img src="@finalAvatarUrl"
+                                 class="rounded-circle shadow"
+                                 alt="User Image"
+                                 style="object-fit: cover;">
+
+                            <p>
+                                @sellerName
+                                <small>Verified Merchant</small>
+                            </p>
+                        </li>
+                        <li class="user-footer">
+                            <a href="/Seller/Profile" class="btn btn-default btn-flat">Profile</a>
+                            <a href="/Seller/Logout" class="btn btn-default btn-flat float-end">Sign out</a>
+                        </li>
+                    </ul>
+                </li>
+                </ul>
+            </nav>
+
+            <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+                        <div class="sidebar-brand">
+                            <a asp-controller="Seller" asp-action="Dashboard" class="brand-link">
+                                <img src="/lib/AdminLTE/assets/img/istockphoto-1130930320-170667a.jpg"
+                                     alt="Seller Logo"
+                                     class="brand-image rounded-circle shadow"
+                                     style="opacity:.8" />
+                            </a>
+                        </div>
+
+                <div class="sidebar-wrapper">
+
+                    <ul class="nav sidebar-menu flex-column " data-lte-toggle="treeview" role="navigation" data-accordion="false">
+
+
+                        <li class="nav-item">
+                            <a  asp-controller="Seller" asp-action="Dashboard" class="nav-link">
+                                <i class="nav-icon bi bi-house"></i>
+                                <p>Home</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a asp-controller="Seller" asp-action="CreateProduct" class="nav-link">
+                                <i class="nav-icon bi bi-plus-circle-dotted"></i>
+                                <p>Create Product</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a asp-controller="Seller" asp-action="MyProduct" class="nav-link">
+                                <i class="nav-icon bi bi-plus-circle-dotted"></i>
+                                <p>My Product</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a asp-controller="Seller" asp-action="SoldProductList" class="nav-link">
+                                <i class="nav-icon bi bi-receipt"></i> <p>Sales History</p>
+                            </a>
+                        </li>
+
+                        
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="app-main">
+                <div class="app-content-header">    
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <h3 class="mb-0">@ViewData["Title"]</h3>
+                            </div>
+                            <div class="col-sm-6">
+                                <ol class="breadcrumb float-sm-end">
+                                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                                    <li class="breadcrumb-item active" aria-current="page">
+                                        @ViewData["Title"]
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="app-content">
+                    <div class="container-fluid">   
+                        @RenderBody()
+                    </div>
+                </div>
+            </main>
+        </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0-beta2/dist/js/adminlte.min.js" crossorigin="anonymous"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+    </body>
+</html>

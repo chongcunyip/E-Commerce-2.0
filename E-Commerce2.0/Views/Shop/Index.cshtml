@@ -1,0 +1,173 @@
+﻿@model IEnumerable<E_Commerce2._0.Models.Product>
+
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "Index";
+}
+
+<section id="hero" class="hero">
+    <div class="swiper hero-swiper">
+        <div class="swiper-wrapper hero-wrapper">
+            <div class="swiper-slide hero-slider-one">
+                <div class="container">
+                    <div class="col-lg-6">
+                        <div class="wrapper-info" data-aos="fade-up">
+                            <div class="wrapper-info">
+                                <h5>
+                                    <span class="wrapper-inner-title"></span>New Collection
+                                </h5>
+
+                                <h1 class="wrapper-details">Fashion Collection Summer Sale</h1>
+                                <a href="/Shop/Products" class="shop-btn">Shop Now</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="swiper-pagination"></div>
+    </div>
+</section>
+
+<section class="product fashion-style">
+    <div class="container">
+        <div class="style-section">
+            <div class="style-section">
+                <div class="row gy-4 gx-5 gy-lg-0">
+                    <div class="col-lg-6">
+                        <div class="product-wrapper wrapper-one" data-aos="fade-right">
+                            <div class="wrapper-info">
+                                <span class="wrapper-subtitle">NEW STYLE</span>
+                                <h4 class="wrapper-details">Get 65% Offer<span class="wrapper-inner-title">& Make New</span> Fusion.</h4>
+                                <a href="/Shop/Products" class="shop-btn">Shop Now</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="product-wrapper wrapper-two" data-aos="fade-up">
+                            <div class="wrapper-info">
+                                <span class="wrapper-subtitle">Mega OFFER</span>
+                                <h4 class="wrapper-details">Make your New<span class="wrapper-inner-title">Styles with Our</span>Products</h4>
+                                <a href="/Shop/Products" class="shop-btn">Shop Now</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="product arrival">
+    <div class="container">
+        <div class="section-title">
+            <h5>NEW ARRIVALS</h5>
+            <a href="/Shop/Products" class="view">View All</a>
+        </div>
+
+        <div class="arrival-section">
+            <div class="row g-5">
+                @foreach(var item in Model.Take(4))
+                {
+                    var firstImg = item.Images?.FirstOrDefault();
+                    var imgUrl = (firstImg != null)
+                        ? $"/lib/AdminLTE/assets/Product/{firstImg.ImageName}" : "https://placehold.co/300x300?text=No+Img";
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="product-wrapper" data-aos="fade-up">
+                            <div class="product-img">
+                                <img src="@imgUrl" alt="@item.ProductName" style="width:100%; height:300px; object-fit:cover;" />
+                                
+                                <div class="product-cart-items" >
+                                    <a href="javascript:void(0);" onclick="addToCart(@item.ProductId)" class="cart cart-item">
+                                        <span>
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                                        </span>
+                                     </a>
+
+                                    <a href="/Shop/Details/@item.ProductId" class="favourite cart-item">
+                                        <span>
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </span>
+                                     </a>
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-description">
+                                    <a href="/Shop/Details/@item.ProductId" class="product-details">
+                                        @item.ProductName
+                                    </a>
+                                    <div class="price">
+                                        <span class="new-price">RM @item.Price.ToString("N2")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (!Model.Any())
+                {
+                   <div class="col-12 text-center">
+                       <p>No products available yet</p>
+                   </div> 
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="product weekly-sale">
+    <div class="container">
+        <div class="section-title">
+            <h5>Best Sell in this Week</h5>
+            <a href="/Shop/Products" class="view">View All</a>
+        </div>
+        <div class="weekly-sale-section">
+            <div class="row g-5">
+                @foreach(var item in Model.Skip(4).Take(4))
+                {
+                    var firstImg = item.Images?.FirstOrDefault();
+                    var imgUrl = (firstImg != null)
+                    ? $"/lib/AdminLTE/assets/Product/{firstImg.ImageName}"
+                    : "https://placehold.co/300x300?text=No+Img";
+
+
+                    <div class="col-lg-3 col-md-6">
+                        <div class="product-wrapper" data-aos="fade-up">
+                            <div class="product-img">
+                                <img src="@imgUrl" alt="@item.ProductName" style="width:100%; height:300px; object-fit:cover;" />
+                                <div class="product-cart-items">
+                                    <a href="javascript:void(0);" onclick="addToCart(@item.ProductId)" class="cart cart-item">
+                                        <span>
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                                        </span>
+                                    </a>
+                                    <a href="/Shop/Details/@item.ProductId" class="favourite cart-item">
+                                        <span>
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-description">
+                                    <a href="/Shop/Details/@item.ProductId" class="product-details">
+                                        @item.ProductName
+                                    </a>
+                                    <div class="price">
+                                        <span class="new-price">RM @item.Price.ToString("N2")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="~/js/ShopJs/Index.js" asp-append-version="true"></script>
+                                    

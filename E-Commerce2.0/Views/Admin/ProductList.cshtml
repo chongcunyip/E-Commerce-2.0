@@ -1,0 +1,171 @@
+﻿@model IEnumerable<E_Commerce2._0.Models.Product>
+@using E_Commerce2._0.Common.Common.Enum
+@{
+    ViewData["Title"] = "All Products";
+    Layout = "_AdminLayout"; // 🟢 确保这里是你 Admin 后台的布局文件
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="m-0">All Product List (Admin)</h3>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label text-muted small">Search Product / Seller</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                        <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Product or Seller Name..." />
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label text-muted small">Status</label>
+                    <select class="form-select" id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Draft">Draft</option>
+                        <option value="Out Of Stock">Out of Stock</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label text-muted small">Category</label>
+                    <select class="form-select">
+                        <option value="">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Clothing">Clothing</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100" onclick="window.location.reload()">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0" id="productTable">
+                    <thead class="bg-light text-secondary">
+                        <tr>
+                            <th class="ps-4">Image</th>
+                            <th>Product Name</th>
+                            <th>Seller</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        @{
+                                            var firstImage = item.Images?.FirstOrDefault();
+                                            var imgPath = (firstImage != null)
+                                            ? $"/lib/AdminLTE/assets/Product/{firstImage.ImageName}"
+                                            : "https://placehold.co/50x50?text=No+Img";
+                                        }
+                                        <img src="@imgPath" alt="Product" class="rounded border" width="50" height="50" style="object-fit: cover;">
+                                    </td>
+
+                                    <td>
+                                        <div class="fw-bold">@item.ProductName</div>
+                                        <small class="text-muted">ID: #@item.ProductId</small>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person-circle text-muted me-2"></i>
+                                            <span>@(item.Seller?.SellerName ?? "Unknown")</span>
+                                        </div>
+                                    </td>
+
+                                    <td>RM @item.Price.ToString("N2")</td>
+
+                                    <td>
+                                        @if (item.StockQuantity <= 0)
+                                        {
+                                            <span class="text-danger fw-bold">0</span>
+                                        }
+                                        else
+                                        {
+                                            @item.StockQuantity
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @switch ((ProductStatus)item.ProductStatus)
+                                        {
+                                            case ProductStatus.Active:
+                                                <span class="badge text-bg-success bg-opacity-75">Active</span>
+                                                break;
+                                            case ProductStatus.Pending:
+                                                <span class="badge text-bg-warning text-white">Pending Review</span>
+                                                break;
+                                            case ProductStatus.Draft:
+                                                <span class="badge text-bg-secondary">Draft</span>
+                                                break;
+                                            case ProductStatus.OutOfStock:
+                                                <span class="badge text-bg-dark">Out Of Stock</span>
+                                                break;
+                                            case ProductStatus.Inactive:
+                                                <span class="badge border text-secondary">Inactive</span>
+                                                break;
+                                            case ProductStatus.Rejected:
+                                                <span class="badge text-bg-danger">Rejected</span>
+                                                break;
+                                            default:
+                                                <span class="badge text-bg-light">@item.ProductStatus</span>
+                                                break;
+                                        }
+                                    </td>
+
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group">
+                                            <a asp-action="ProductDetails" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-info" title="View Details">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete(@item.ProductId)" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                                    No products found in the system.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/js/AdminJS/AdminProduct.js"></script>
+<script src="/js/AdminJS/ProductList.js" asp-append-version="true"></script>

@@ -1,0 +1,50 @@
+﻿@model User
+@{
+    ViewData["Title"] = "UserLogin";
+    Layout = "_ShopLayout";
+}
+
+<section class="login footer-padding">
+    <div class="container">
+        <div class="login-section">
+            <form id="UserLoginForm" class="review-form">
+                @Html.AntiForgeryToken()
+
+                <h5 class="comment-title">Log In</h5>
+
+                <div class="review-inner-form">
+                    <div class="review-form-name">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" id="email" name="Email" class="form-control" placeholder="Email" required>
+                    </div>
+
+                    <div class="review-form-name">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" name="Password" class="form-control" placeholder="Password" required>
+                    </div>
+
+                    <div class="review-form-name d-flex justify-content-end mb-3">
+                        <div class="forget-pass">
+                            <p><a href="/User/ForgotPassword" class="text-decoration-none">Forgot password?</a></p>
+                        </div>
+                    </div>
+
+                    <div class="login-btn text-center">
+                        <button type="submit" class="shop-btn">
+                            Log In
+                        </button>
+
+                        <span class="shop-account">
+                            Don't have an account?
+                            <a href="/User/Register">Sign Up Free</a>
+                        </span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/js/UserJs/UserLogin.js" asp-append-version="true"></script>

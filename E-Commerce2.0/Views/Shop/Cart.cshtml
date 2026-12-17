@@ -1,0 +1,123 @@
+﻿@model List<E_Commerce2._0.Models.Cart>
+
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "Shopping Cart";
+
+    // 计算购物车总金额
+    decimal grandTotal = 0;
+    if (Model != null && Model.Count > 0)
+    {
+        grandTotal = Model.Sum(item => item.Quantity * item.Product.Price);
+    }
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="container mt-3">
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    </div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="container mt-3">
+        <div class="alert alert-success">@TempData["Success"]</div>
+    </div>
+}
+
+@if (Model == null || Model.Count == 0)
+{
+    <section class="blog about-blog footer-padding">
+        <div class="container">
+            <div class="blog-item" data-aos="fade-up">
+                <div class="cart-content text-center mt-4">
+                    <p class="content-title">Your cart is currently empty.</p>
+                    <a href="~/Shop/Index" class="shop-btn btn btn-primary">Back to Shop</a>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <section class="product-cart product footer-padding">
+        <div class="container">
+            <div class="cart-section">
+                <table class="table">
+                    <thead>
+                        <tr class="table-row table-top-row">
+                            <th class="table-wrapper wrapper-product">PRODUCT</th>
+                            <th class="table-wrapper">PRICE</th>
+                            <th class="table-wrapper">QUANTITY</th>
+                            <th class="table-wrapper wrapper-total">TOTAL</th>
+                            <th class="table-wrapper">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            // === 图片逻辑 ===
+                            var firstImg = item.Product.Images?.FirstOrDefault();
+                            var imgUrl = (firstImg != null)
+                            ? $"/lib/AdminLTE/assets/Product/{firstImg.ImageName}"
+                            : "https://placehold.co/100?text=No+Img";
+                            // ===============
+
+                            <tr class="table-row ticket-row">
+                                <td class="table-wrapper wrapper-product">
+                                    <div class="wrapper d-flex align-items-center gap-3">
+                                        <div class="wrapper-img">
+                                            <img src="@imgUrl" alt="@item.Product.ProductName" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px;" />
+                                        </div>
+                                        <div class="wrapper-content">
+                                            <h5 class="heading">@item.Product.ProductName</h5>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="table-wrapper">
+                                    <h5 class="heading">RM @item.Product.Price.ToString("N2")</h5>
+                                </td>
+                                <td class="table-wrapper">
+                                    <div class="quantity d-flex align-items-center">
+                                        <form asp-controller="Shop" asp-action="CartItemDecrement" method="post" style="display:inline;">
+                                            <input type="hidden" name="id" value="@item.CartId" /> <button type="submit" class="minus btn btn-sm border">-</button>
+                                        </form>
+
+                                        <span class="number mx-2">@item.Quantity</span>
+
+                                        <form asp-controller="Shop" asp-action="CartItemIncrement" method="post" style="display:inline;">
+                                            <input type="hidden" name="id" value="@item.CartId" />
+                                            <button type="submit" class="plus btn btn-sm border">+</button>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td class="table-wrapper wrapper-total">
+                                    <h5 class="heading">RM @((item.Quantity * item.Product.Price).ToString("N2"))</h5>
+                                </td>
+                                <td class="table-wrapper">
+                                    <form asp-controller="Shop" asp-action="RemoveCartItem" method="post">
+                                        <input type="hidden" name="id" value="@item.CartId" />
+                                        <button type="submit" class="btn btn-sm text-danger">
+                                            <i class="bi bi-trash"></i> Remove
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="wishlist-btn cart-btn d-flex justify-content-between align-items-center mt-4">
+                <form asp-controller="Shop" asp-action="ClearCart" method="post">
+                    <button type="submit" class="clean-btn btn btn-outline-danger">Clear Cart</button>
+                </form>
+
+                <div class="text-end">
+                    <h4>Grand Total: <span class="text-primary">RM @grandTotal.ToString("N2")</span></h4>
+                    <a asp-controller="Shop" asp-action="Checkout" class="shop-btn btn btn-success mt-2">Proceed to Checkout</a>
+                </div>
+            </div>
+        </div>
+    </section>
+}

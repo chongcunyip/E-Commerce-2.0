@@ -1,0 +1,145 @@
+﻿@using E_Commerce2._0.Common.Common.Enum
+@model E_Commerce2._0.Models.Seller
+
+@{
+    Layout = "_AdminLayout";
+}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="~/js/AdminJS/DisplaySellerProfile.js" asp-append-version="true"></script>
+
+@if (TempData["StatusChangeMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["StatusChangeMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="app-content-header">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-6"><h3 class="mb-0">Seller Profile</h3></div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                    <li class="breadcrumb-item"><a href="~/Admin/SellerList">Sellers</a></li>
+                    <li class="breadcrumb-item active">Edit</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Seller Details: @Model.SellerName</h5>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            @switch (Model.SellerStatus)
+            {
+                case Status.Active:
+                    <span class="badge bg-success">Active</span> //绿色
+                    break;
+
+                case Status.Inactive: 
+                    <span class="badge bg-warning">Inactive</span> //黄色 引起注意
+                    
+                    break;
+                case Status.Suspended:
+                    <span class="badge bg-info text-dark">Suspended</span> //青色 解冻一样
+                    break;
+
+                case Status.Locked:
+                    <span class="badge bg-secondary">Locked</span> //灰色 锁定状态
+                    break;
+
+                case Status.Banned:
+                    <span class="badge bg-danger">Banned</span> // 红色 封禁
+             
+                    break;
+
+                case Status.Deleted:
+                    <span class="badge bg-dark">Deleted</span> //黑色删除
+                    break;
+
+                default: //默认
+                    <span class="badge bg-light text-dark">Unknown</span>
+                    break;
+            }
+            <span class="badge bg-light text-dark">ID: #@Model.SellerId</span>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <form id="UpdateStatusForm">
+            <input type="hidden" name="SellerID" value="@Model.SellerId" />
+
+            <div class="row">
+                <div class="col-md-4 border-end">
+                    <div class="d-flex flex-column align-items-center text-center p-3">
+                        
+                        <img src="https://ui-avatars.com/api/?name=@Model.SellerName&size=150&background=random" 
+                             class="rounded-circle mb-3 shadow-sm" 
+                             alt="Seller Avatar" />
+                        
+                        <h4 class="fw-bold">@Model.SellerName</h4>
+                        <p class="text-muted text-break">@Model.Email</p>
+
+                        <div class="card w-100 mt-3 @(Model.SellerStatus == Status.Inactive ? "bg-danger-subtle border-danger" : "bg-light")">
+                            <div class="card-body text-start">
+                                <label class="fw-bold mb-2 text-dark">Change Account Status</label>
+                                
+                                <select class="form-select @(Model.SellerStatus == Status.Inactive ? "border-danger text-danger" : "")"
+                                        name="SellerStatus"
+                                        asp-for="SellerStatus"
+                                        asp-items="Html.GetEnumSelectList<Status>()">
+                                </select>
+
+                                <div class="form-text mt-2 @(Model.SellerStatus == Status.Inactive ? "text-danger fw-bold" : "text-muted")">
+                                    <i class="fas fa-info-circle"></i> 
+                                    @(Model.SellerStatus == Status.Inactive ? "Seller cannot login/sell." : "Manage seller access.")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="p-3">
+                        <h5 class="text-primary mb-4 border-bottom pb-2">Personal Information</h5>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Seller Name</label>
+                                <input type="text" class="form-control" value="@Model.SellerName" readonly />
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Email</label>
+                                <input type="text" class="form-control" value="@Model.Email" readonly />
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Phone Number</label>
+                                <input type="text" class="form-control" value="@Model.PhoneNumber" readonly />
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Account Created</label>
+                                <input type="datetime" class="form-control" value="@Model.CreateAccount" readonly />
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="SellerList" class="btn btn-secondary">Cancel / Back</a>
+                            <button type="submit" class="btn btn-primary">
+                                Save Change
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+        
+    </div>
+</div>

@@ -1,0 +1,142 @@
+﻿@using E_Commerce2._0.Common.Common.Enum
+@model E_Commerce2._0.Models.User
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="~/js/AdminJS/DisplayUserProfile.js" asp-append-version="true"></script>
+
+@if (TempData["StatusChangeMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["StatusChangeMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="app-content-header">
+    <div class="container-fluid">
+      <div class="row">
+          <div class="col-sm-6"><h3 class="mb-0">User Profile</h3> </div>
+          <div class="col-sm-6">
+              <ol class="breadcrumb float-sm-end">
+              <li class="breadcrumb-item"><a href="~/Admin/UserList">Users</a></li>
+              <li class="breadcrumb-item active">Edit</li>
+              </ol>
+          </div>
+      </div>
+    </div>
+</div>
+
+
+<div class="card shadow mb-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">User Details: @Model.UserName </h5>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            @switch (Model.UserStatus)
+            {
+                case Status.Active:
+                    <span class="badge bg-success">Active</span>
+                    //绿色 
+                    break;
+                case Status.Inactive:
+                    <span class="badge bg-warning">Inactive</span>
+                    //黄色
+                    break;
+                case Status.Suspended:
+                    <span class="badge bg-info text-dark">Suspended</span>
+                    break;
+                case Status.Locked:
+                    <span class="badge bg-secondary">Locked</span>
+                    break;
+                case Status.Banned:
+                    <span class="badge bg-danger">Banned</span>
+                    break;
+                case Status.Deleted:
+                    <span class="badge bg-dark">Deleted</span>
+                    break;
+                default:
+                    <span class="badge bg-light text-dark">Unknown</span>
+                    break;
+            }
+            <span class="badge bg-light text-dark">ID:#@Model.UserId</span>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <form id="UpdateUserForm">
+            <input type="hidden" name="UserID" value="@Model.UserId" />
+            
+            <div class="row">
+                <div class="col-md-4 border-end">
+                    <div class="d-flex flex-column align-items-center text-center p-3">
+
+                       <img src="https://ui-avatars.com/api/?name=@Model.UserName&size=150&background=random"
+                        class="rounded-circle mb-3 shadow-sm"
+                        alt="User Avatar" />
+                         
+                        <h4 class="fw-bold">@Model.UserName</h4>
+                        <p class="text-muted text-break">@Model.Email</p>
+
+                        <div class="card w-100 mt-3 @(Model.UserStatus == Status.Inactive ? "bg-danger-subtle border-danger" : "bg-light")">
+                            <div class="card-body text-start">
+                                <label class="fw-bold mb-2 text-dark">Change Account Status</label>
+
+                                <select class="form-select @(Model.UserStatus == Status.Inactive ?"border-danger text-danger" : "" )"
+                                    name ="UserStatus"
+                                    asp-for="UserStatus"
+                                    asp-items = "Html.GetEnumSelectList<Status>()">
+                                </select>
+
+                                <div class="form-text mt-2 @(Model.UserStatus == Status.Inactive ? "text-danger fw-bold"  : "text-muted")">
+                                    <i class="fas fa-info-circle"></i>
+                                    @(Model.UserStatus == Status.Inactive ? "User cannot login/sell." : "Manage user access.")
+                                </div>
+                            </div>
+                        </div>
+                     </div>
+                </div> 
+                
+                <div class="col-md-8">
+                    <div class="p-3">
+                        <h5 class=" text-primary mb-4 border-bottom pb-2">Personal Information</h5>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label  class="form-label fw-bold">User Name</label>
+                                <input type="text" class="form-control" value="@Model.UserName" readonly />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label  class="form-label fw-bold">Email</label>
+                                <input type="text" class="form-control" value="@Model.Email" readonly />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Phone Number</label>
+                                <input type="text" class="form-control" value="@Model.PhoneNumber" readonly />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Account Created</label>
+                                <input type="text" class="form-control" value="@Model.CreateAccount" readonly />
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="UserList" class="btn btn-secondary">Cancel / Back</a>
+                            <button type="submit" class="btn btn-primary">
+                                Save Change
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

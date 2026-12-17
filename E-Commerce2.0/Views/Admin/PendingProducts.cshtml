@@ -1,0 +1,101 @@
+﻿@model IEnumerable<E_Commerce2._0.Models.Product>
+@{
+    ViewData["Title"] = "Pending Reviews";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="m-0 text-warning">
+                <i class="bi bi-hourglass-split"></i> Pending Approvals
+            </h3>
+            <p class="text-muted small mb-0">Review and approve products from sellers.</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary">
+                        <tr>
+                            <th class="ps-4">Image</th>
+                            <th>Product Name</th>
+                            <th>Seller</th>
+                            <th>Price</th>
+                            <th>Created Date</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        @{
+                                            var firstImage = item.Images?.FirstOrDefault();
+                                            var imgPath = (firstImage != null) ? $"/lib/AdminLTE/assets/Product/{firstImage.ImageName}" : "https://placehold.co/50x50?text=No+Img";
+                                        }
+                                        <img src="@imgPath" class="rounded border" width="60" height="60" style="object-fit: cover;">
+                                    </td>
+
+                                  
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:30px;height:30px;">
+                                                <i class="bi bi-shop text-primary"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold" style="font-size: 0.9rem;">@item.Seller?.ShopName</div>
+                                                <small class="text-muted" style="font-size: 0.75rem;">@item.Seller?.SellerName</small>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="fw-bold text-primary">RM @item.Price.ToString("N2")</td>
+
+                                    <td>@item.CreateProduct.ToString("yyyy-MM-dd")</td> 
+
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="ProductDetails" asp-route-id="@item.ProductId" class="btn btn-outline-secondary btn-sm" title="View Details">
+                                                <i class="bi bi-eye"></i> View
+                                            </a>
+
+                                            <button type="button" class="btn btn-success btn-sm" onclick="approveProduct(@item.ProductId)">
+                                                <i class="bi bi-check-lg"></i> Approve
+                                            </button>
+
+                                            <button type="button" class="btn btn-danger btn-sm" onclick="rejectProduct(@item.ProductId)">
+                                                <i class="bi bi-x-lg"></i> Reject
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="bi bi-check2-circle display-4 text-success d-block mb-3"></i>
+                                        <h5>All Caught Up!</h5>
+                                        <p>No pending products to review.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/js/AdminJS/PendingProducts.js" asp-append-version="true"></script>

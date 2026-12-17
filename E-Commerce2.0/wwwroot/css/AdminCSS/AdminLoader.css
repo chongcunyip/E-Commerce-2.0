@@ -1,0 +1,37 @@
+﻿/*初始状态，全屏白板*/
+.white-board {
+    position: fixed; /*盖满窗口*/
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #ffffff;
+    z-index: 9999; /*保证在最上层,遮蔽所有内容*/
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.8s cubic-bezier(0.77,0,0.175,1); /*顺滑的上拉动画*/
+}
+
+/*logo动画*/
+.loader-content img {
+    animation: breath 1.5s infinite ease-in-out;
+}
+
+
+@keyframes breath {
+    0%,100% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+}
+
+/*激活这个类时，往上移动*/
+.white-board.slide-up {
+    transform: translateY(-100%);
+}

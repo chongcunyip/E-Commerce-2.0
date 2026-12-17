@@ -1,0 +1,225 @@
+﻿@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="m-0 text-dark">Dashboard Overview</h3>
+            <p class="text-muted mb-0" id="dateLabel">Total Data (All Time)</p>
+        </div>
+
+        <div class="btn-group shadow-sm" role="group">
+            <input type="radio" class="btn-check" name="btnradio" id="btnTotal" autocomplete="off" checked onclick="switchData('total')">
+            <label class="btn btn-outline-primary" for="btnTotal">All Time</label>
+
+            <input type="radio" class="btn-check" name="btnradio" id="btnToday" autocomplete="off" onclick="switchData('today')">
+            <label class="btn btn-outline-primary" for="btnToday">Today</label>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-3 col-6">
+            <div class="small-box bg-primary text-white p-3 rounded shadow-sm h-100 position-relative overflow-hidden">
+                <div class="inner">
+                    <h3 class="counter fw-bold display-5"
+                        id="countOrder"
+                        data-total="@ViewBag.TotalOrder"
+                        data-today="@ViewBag.TodayOrder">
+                        0
+                    </h3>
+                    <p class="fs-5">Orders</p>
+                </div>
+                <div class="icon position-absolute" style="top: 10px; right: 10px; opacity: 0.3;"><i class="bi bi-cart-fill display-3"></i></div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-6">
+            <div class="small-box bg-success text-white p-3 rounded shadow-sm h-100 position-relative overflow-hidden">
+                <div class="inner">
+                    <h3 class="counter fw-bold display-5"
+                        id="countProduct"
+                        data-total="@ViewBag.TotalProduct"
+                        data-today="@ViewBag.TodayProduct">
+                        0
+                    </h3>
+                    <p class="fs-5">Products</p>
+                </div>
+                <div class="icon position-absolute" style="top: 10px; right: 10px; opacity: 0.3;"><i class="bi bi-box-seam display-3"></i></div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-6">
+            <div class="small-box bg-warning text-dark p-3 rounded shadow-sm h-100 position-relative overflow-hidden">
+                <div class="inner">
+                    <h3 class="counter fw-bold display-5"
+                        id="countUser"
+                        data-total="@ViewBag.TotalUser"
+                        data-today="@ViewBag.TodayUser">
+                        0
+                    </h3>
+                    <p class="fs-5">Users</p>
+                </div>
+                <div class="icon position-absolute" style="top: 10px; right: 10px; opacity: 0.3;"><i class="bi bi-person-plus-fill display-3"></i></div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-6">
+            <div class="small-box bg-danger text-white p-3 rounded shadow-sm h-100 position-relative overflow-hidden">
+                <div class="inner">
+                    <h3 class="counter fw-bold display-5"
+                        id="countSeller"
+                        data-total="@ViewBag.TotalSeller"
+                        data-today="@ViewBag.TodaySeller">
+                        0
+                    </h3>
+                    <p class="fs-5">Sellers</p>
+                </div>
+                <div class="icon position-absolute" style="top: 10px; right: 10px; opacity: 0.3;"><i class="bi bi-shop display-3"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white py-3 d-flex justify-content-between">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-bar-chart-line-fill me-2 text-primary"></i>Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="mySystemChart" style="max-height: 400px;"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-pie-chart-fill me-2 text-success"></i>Distribution</h5>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <canvas id="myPieChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // 定义全局变量
+    let mySystemChart;
+    let myPieChart;
+
+    // === 准备数据源 ===
+    // 在这里 @ViewBag 会被服务器替换成真实的数字
+    const dataTotal = {
+        orders: @ViewBag.TotalOrder,
+        products: @ViewBag.TotalProduct,
+        users: @ViewBag.TotalUser,
+        sellers: @ViewBag.TotalSeller
+    };
+
+    const dataToday = {
+        orders: @ViewBag.TodayOrder,
+        products: @ViewBag.TodayProduct,
+        users: @ViewBag.TodayUser,
+        sellers: @ViewBag.TodaySeller
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+        // 1. 初始化图表 (默认显示 Total)
+        initCharts(dataTotal);
+        // 2. 初始化数字滚动
+        runCounter('total');
+    });
+
+    // === 切换数据逻辑 ===
+    function switchData(type) {
+        // 1. 切换副标题
+        const label = document.getElementById('dateLabel');
+        // 这里 @DateTime.Now 也是 C# 代码，必须在 .cshtml 里才能生效
+        const dateStr = (type === 'today') ? "Today's Updates (@DateTime.Now.ToString("dd MMM"))" : "Total Data (All Time)";
+        label.innerText = dateStr;
+
+        // 2. 重新运行数字动画
+        runCounter(type);
+
+        // 3. 更新图表数据
+        const newData = (type === 'today') ? dataToday : dataTotal;
+        updateCharts(newData);
+    }
+
+    // === 动画函数 ===
+    function runCounter(type) {
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            // 获取对应的数据属性 (data-total 或 data-today)
+            const target = +counter.getAttribute('data-' + type);
+            counter.innerText = '0'; // 重置为 0 开始跑
+
+            const updateCounter = () => {
+                const c = +counter.innerText;
+                const increment = Math.max(1, target / 30); // 至少加1
+                if (c < target) {
+                    counter.innerText = `${Math.ceil(c + increment)}`;
+                    setTimeout(updateCounter, 10);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+            updateCounter();
+        });
+    }
+
+    // === 图表初始化 ===
+    function initCharts(data) {
+        // 柱状图
+        const ctx = document.getElementById('mySystemChart').getContext('2d');
+        mySystemChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Orders', 'Products', 'Users', 'Sellers'],
+                datasets: [{
+                    label: 'Count',
+                    data: [data.orders, data.products, data.users, data.sellers],
+                    backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // 饼图
+        const ctxPie = document.getElementById('myPieChart').getContext('2d');
+        myPieChart = new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: ['Users', 'Sellers'],
+                datasets: [{
+                    data: [data.users, data.sellers],
+                    backgroundColor: ['#ffc107', '#dc3545']
+                }]
+            },
+            options: { responsive: true }
+        });
+    }
+
+    // === 图表更新 ===
+    function updateCharts(data) {
+        // 更新柱状图数据
+        mySystemChart.data.datasets[0].data = [data.orders, data.products, data.users, data.sellers];
+        mySystemChart.update();
+
+        // 更新饼图数据
+        myPieChart.data.datasets[0].data = [data.users, data.sellers];
+        myPieChart.update();
+    }
+</script>

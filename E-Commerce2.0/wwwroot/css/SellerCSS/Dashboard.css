@@ -1,0 +1,37 @@
+﻿@keyframes slideInFormTop {
+    0% {
+        opacity: 0; /* 开始完全透明 */
+        transform: translateY(-50px); /* 开始位置在上方50px处 */
+    }
+
+    100% {
+        opacity: 1; /* 结束时完全显示 */
+        transform: translateY(0); /* 结束时回到原位 */
+    }
+}
+
+/* 基础动画类 */
+.animate-card {
+    opacity: 0; /* 默认隐藏，防止动画开始前闪一下 */
+    animation: slideInFormTop 0.8s ease-out forwards; /* 0.8s 稍微快一点点，感觉更利落 */
+}
+
+/* 延迟类：让卡片一个个出来，而不是一起出来 */
+.delay-1 {
+    animation-delay: 0.1s;
+}
+
+.delay-2 {
+    animation-delay: 0.3s;
+}
+
+.delay-3 {
+    animation-delay: 0.5s;
+}
+
+.delay-4 {
+    animation-delay: 0.7s;
+}
+
+
+

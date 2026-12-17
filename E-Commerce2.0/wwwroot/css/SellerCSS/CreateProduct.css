@@ -1,0 +1,28 @@
+﻿.image-preview-area {
+    border: 2px dashed #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    background: #f8f9fa;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#imgPreview {
+    max-width: 100%;
+    max-height: 250px;
+    display: none; /* 默认隐藏 */
+    object-fit: contain;
+    border-radius: 5px;
+}
+
+.placeholder-text {
+    color: #6c757d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}

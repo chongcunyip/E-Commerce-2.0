@@ -1,0 +1,116 @@
+﻿@model IEnumerable<E_Commerce2._0.Models.OrderItem>
+
+@{
+    ViewData["Title"] = "Sold Products";
+    Layout = "_SellerLayout";
+}
+
+<div class="app-content">
+    <div class="container-fluid">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="m-0 text-dark">Sales History</h3>
+                <p class="text-muted">List of users who purchased your products.</p>
+            </div>
+            <div class="bg-success bg-opacity-10 p-2 px-3 rounded border border-success text-success">
+                <i class="bi bi-bag-check-fill me-2"></i>
+                Total Items Sold: <strong>@Model.Count()</strong>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light text-secondary">
+                            <tr>
+                                <th class="ps-4">Order ID</th>
+                                <th>Product</th>
+                                <th>Customer Info</th>
+                                <th>Qty / Price</th>
+                                <th>Order Date</th>
+                                <th>Status</th>
+                               
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-4 fw-bold text-muted">#@item.OrderId</td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                @{
+                                                    var firstImg = item.Product.Images?.FirstOrDefault();
+                                                    var imgUrl = (firstImg != null) ? $"/lib/AdminLTE/assets/Product/{firstImg.ImageName}" : "https://placehold.co/50x50";
+                                                }
+                                                <img src="@imgUrl" class="rounded border me-2" width="50" height="50" style="object-fit: cover;">
+                                                <div>
+                                                    <div class="fw-bold" style="font-size: 0.9rem;">@item.Product.ProductName</div>
+                                                    <small class="text-muted">ID: @item.ProductId</small>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex flex-column">
+                                                <span class="fw-semibold"><i class="bi bi-person me-1"></i> @item.Order.User?.UserName</span>
+                                                <span class="text-muted small"><i class="bi bi-envelope me-1"></i> @item.Order.User?.Email</span>
+                                                <span class="text-muted small"><i class="bi bi-telephone me-1"></i> @item.Order.User?.PhoneNumber</span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="fw-bold">x @item.Quantity</div>
+                                            <div class="text-primary small">Total: RM @((item.UnitPrice * item.Quantity).ToString("N2"))</div>
+                                        </td>
+
+                                        <td>
+                                            @item.Order.OrderDate.ToString("yyyy-MM-dd") <br />
+                                            <small class="text-muted">@item.Order.OrderDate.ToString("HH:mm")</small>
+                                        </td>
+
+                                        <td>
+                                            @if (item.Order.OrderStatus == "Completed")
+                                            {
+                                                <span class="badge bg-success">Completed</span>
+                                            }
+                                            else if (item.Order.OrderStatus == "Pending")
+                                            {
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            }
+                                            else if (item.Order.OrderStatus == "Cancelled")
+                                            {
+                                                <span class="badge bg-danger">Cancelled</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@item.Order.OrderStatus</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center py-5">
+                                        <div class="text-muted">
+                                            <i class="bi bi-inbox display-4 d-block mb-3 opacity-50"></i>
+                                            <h5>No sales yet.</h5>
+                                            <p>Your products are waiting for the first buyer!</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
